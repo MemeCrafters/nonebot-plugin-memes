@@ -346,15 +346,30 @@ def create_handler(meme: Meme, shortcut: Optional[MemeShortcut] = None) -> T_Han
             texts = params.default_texts
 
         @waiter(waits=["message"], keep_session=True)
-        async def get_texts(uni_msg: UniMsg):
+        async def get_message(uni_msg: UniMsg):
+            return uni_msg
+
+        async def wait_for_input(prompt: str) -> UniMessage:
+            await matcher.send(f"{prompt}，或单独发送“取消”结束制作")
+            msg = await get_message.wait(timeout=30)
+            if msg is None:
+                await matcher.finish()
+            if (
+                len(msg) == 1
+                and isinstance(msg[0], Text)
+                and msg[0].text.strip() == "取消"
+            ):
+                await matcher.finish("已取消表情制作")
+            return msg
+
+        def get_texts(uni_msg: UniMessage):
             uni_texts = [seg for seg in uni_msg if isinstance(seg, Text)]
             uni_texts = chain.from_iterable(
                 [seg.split() for seg in uni_texts if seg.text]
             )
             return [seg.text for seg in uni_texts if seg.text]
 
-        @waiter(waits=["message"], keep_session=True)
-        async def get_images(uni_msg: UniMsg):
+        async def get_images(uni_msg: UniMessage):
             uni_segs = chain.from_iterable(
                 list(msg) for msg in uni_msg.include(Image, At, Text).split()
             )
@@ -393,11 +408,8 @@ def create_handler(meme: Meme, shortcut: Optional[MemeShortcut] = None) -> T_Han
                     min = params.min_texts - len(texts)
                     max = params.max_texts - len(texts)
                     num = f"{min} ~ {max}" if min != max else str(min)
-                    await matcher.send(f"请继续发送 {num} 段文字")
-                    resp = await get_texts.wait(timeout=30)
-                    if resp is None:
-                        await matcher.finish()
-                    texts.extend(resp)
+                    reply = await wait_for_input(f"请继续发送 {num} 段文字")
+                    texts.extend(get_texts(reply))
                     texts = texts[: params.max_texts]
 
         if len(texts) > params.max_texts:
@@ -428,11 +440,8 @@ def create_handler(meme: Meme, shortcut: Optional[MemeShortcut] = None) -> T_Han
                     min = params.min_images - len(images)
                     max = params.max_images - len(images)
                     num = f"{min} ~ {max}" if min != max else str(min)
-                    await matcher.send(f"请继续发送 {num} 张图片")
-                    resp = await get_images.wait(timeout=30)
-                    if resp is None:
-                        await matcher.finish()
-                    images.extend(resp)
+                    reply = await wait_for_input(f"请继续发送 {num} 张图片")
+                    images.extend(await get_images(reply))
                     images = images[: params.max_images]
 
         if len(images) > params.max_images:
