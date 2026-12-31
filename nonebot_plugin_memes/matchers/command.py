@@ -1,3 +1,4 @@
+import asyncio
 import random
 import traceback
 from itertools import chain
@@ -44,6 +45,7 @@ from nonebot_plugin_alconna import (
     store_true,
 )
 from nonebot_plugin_alconna.builtins.extensions.reply import ReplyMergeExtension
+from nonebot_plugin_alconna.uniseg import Receipt
 from nonebot_plugin_alconna.uniseg.tools import image_fetch
 from nonebot_plugin_uninfo import Interface, QryItrface, Session, Uninfo, User
 from nonebot_plugin_waiter import waiter
@@ -54,6 +56,21 @@ from ..recorder import record_meme_generation
 from .utils import UserId
 
 alc_config.command_max_count += 1000
+
+
+recall_tasks: set[asyncio.Task] = set()
+
+
+async def recall_meme(receipt: Receipt, delay: int):
+    await asyncio.sleep(delay)
+    # 撤回后回执会移除对应的消息 ID，因此从后向前处理。
+    for index in reversed(range(len(receipt.msg_ids))):
+        if not receipt.msg_ids[index]:
+            continue
+        try:
+            await receipt.recall(index=index)
+        except Exception:
+            logger.warning(f"表情撤回失败：{traceback.format_exc()}")
 
 
 async def process(
@@ -120,7 +137,13 @@ async def process(
         keywords = "、".join([f'"{keyword}"' for keyword in meme.info.keywords])
         msg += f"关键词：{keywords}"
     msg += UniMessage.image(raw=result)
-    await msg.finish()
+    receipt = await msg.send()
+    delay = memes_config.memes_recall_delay
+    if delay > 0 and receipt.recallable and any(receipt.msg_ids):
+        task = asyncio.create_task(recall_meme(receipt, delay))
+        recall_tasks.add(task)
+        task.add_done_callback(recall_tasks.discard)
+    await matcher.finish()
 
 
 T_MemeParams = Union[Text, Image, At]

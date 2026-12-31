@@ -33,7 +33,7 @@ _✨ [Nonebot2](https://github.com/nonebot/nonebot2) 表情包制作插件 ✨_
 > 本插件自 v0.8.0 版本起使用 rust 版 [meme-generator-rs](https://github.com/MemeCrafters/meme-generator-rs)
 >
 > 之前的版本使用 python 版 [meme-generator](https://github.com/MemeCrafters/meme-generator)
-> 
+>
 > 配置方式等有所区别，请注意区分！！！
 
 > [!NOTE]
@@ -48,6 +48,7 @@ _✨ [Nonebot2](https://github.com/nonebot/nonebot2) 表情包制作插件 ✨_
 > - Linux 下字体异常
 >
 > 设置 locate 为英文：
+>
 > ```
 > export LANG=en_US.UTF-8
 > ```
@@ -152,6 +153,12 @@ memes_params_mismatch_policy='
 - 类型：`bool`
 - 默认：`True`
 - 说明：使用“随机表情”时是否同时发出表情关键词
+
+#### `memes_recall_delay`
+
+- 类型：`int`
+- 默认：`0`
+- 说明：自动撤回制作结果的延迟秒数，设为正整数时启用，例如 `memes_recall_delay=60`。仅对普通表情制作和随机表情生效，不撤回用户的原消息。需平台支持撤回，受平台时限和机器人权限限制。重启后未执行的撤回任务不会保留。
 
 #### `memes_list_image_config`
 
@@ -308,6 +315,7 @@ memes_multiple_image_config='
 插件附带了简单图片操作功能，发送 “图片操作” 查看帮助
 
 可用的指令有：
+
 - 水平翻转/左翻/右翻
 - 竖直翻转/上翻/下翻
 - 旋转 + 角度

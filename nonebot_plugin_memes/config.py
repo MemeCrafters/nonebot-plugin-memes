@@ -39,6 +39,7 @@ class Config(BaseModel):
     memes_use_sender_when_no_image: bool = False
     memes_use_default_when_no_text: bool = False
     memes_random_meme_show_info: bool = True
+    memes_recall_delay: int = 0
     memes_list_image_config: MemeListImageConfig = MemeListImageConfig()
     memes_multiple_image_config: MultipleImageConfig = MultipleImageConfig()
 
