@@ -153,6 +153,12 @@ memes_params_mismatch_policy='
 - 默认：`True`
 - 说明：使用“随机表情”时是否同时发出表情关键词
 
+#### `memes_recall_delay`
+
+- 类型：`int`
+- 默认：`0`
+- 说明：自动撤回制作结果的延迟秒数，设为正整数时启用，例如 `memes_recall_delay=60`。仅对普通表情制作和随机表情生效，不撤回用户的原消息。需平台支持撤回，受平台时限和机器人权限限制。重启后未执行的撤回任务不会保留。
+
 #### `memes_list_image_config`
 
 - 类型：`MemeListImageConfig`
